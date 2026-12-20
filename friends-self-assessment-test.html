@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Friends Self Assessment Test</title>
+<style>
+  :root{
+    --bg:#eef3f0; --card:#ffffff; --ink:#17211c; --muted:#5b6b62; --line:#d8e2dc;
+    --brand:#0b6e4f; --brand-ink:#ffffff; --brand-soft:#e2f2ea;
+    --good-bg:#dcf3e2; --good-line:#2e9e5b; --good-ink:#14532d;
+    --bad-bg:#fde3e3; --bad-line:#d64545; --bad-ink:#7f1d1d;
+    --warn-bg:#fff4d6; --warn-line:#d9a400; --warn-ink:#6b4e00;
+    --code-bg:#17211c; --code-ink:#e8f5ee;
+    --shadow:0 2px 14px rgba(20,50,38,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101613; --card:#1a211d; --ink:#eef4f0; --muted:#a3b3aa; --line:#2c3831;
+      --brand:#1fa377; --brand-ink:#06130d; --brand-soft:#173128;
+      --good-bg:#14301f; --good-line:#3cb371; --good-ink:#b9f0cc;
+      --bad-bg:#3a1a1a; --bad-line:#e06666; --bad-ink:#ffc9c9;
+      --warn-bg:#38300f; --warn-line:#d9a400; --warn-ink:#ffe9a8;
+      --code-bg:#0a0f0c; --code-ink:#e8f5ee;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+  header{text-align:center;padding:10px 0 18px}
+  .academy{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
+  h1{font-size:clamp(24px,6vw,34px);line-height:1.15;margin:8px 0 6px}
+  .sub{color:var(--muted);margin:0;font-size:15px;line-height:1.5}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 4px;font-size:20px}
+  .hint{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 16px}
+  label.field{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+  input[type="text"]{
+    width:100%;min-height:52px;padding:12px 14px;font-size:17px;color:var(--ink);
+    background:var(--bg);border:1.5px solid var(--line);border-radius:12px;outline:none;
+  }
+  input[type="text"]:focus{border-color:var(--brand)}
+  .error{display:none;background:var(--bad-bg);border:1px solid var(--bad-line);color:var(--bad-ink);
+    border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px;line-height:1.5}
+  .error.show{display:block}
+  button{
+    min-height:52px;border:0;border-radius:12px;cursor:pointer;
+    font-size:17px;font-weight:700;padding:13px 20px;width:100%;
+    background:var(--brand);color:var(--brand-ink);
+  }
+  button:active{transform:translateY(1px)}
+  button.secondary{background:var(--brand-soft);color:var(--brand)}
+  @media (prefers-color-scheme: dark){ button.secondary{color:#7fe3bb} }
+  .start-btn{margin-top:18px}
+  .steps{display:flex;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+  .steps li{flex:1;background:var(--brand-soft);border-radius:10px;padding:10px 8px;
+    font-size:12.5px;line-height:1.4;text-align:center;color:var(--ink)}
+  .steps b{display:block;font-size:15px;color:var(--brand)}
+  @media (prefers-color-scheme: dark){ .steps b{color:#7fe3bb} }
+
+  #testSection{display:none}
+  .student-bar{
+    position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:16px;
+  }
+  .student-bar .who{font-weight:700;font-size:16px}
+  .student-bar .meta{color:var(--muted);font-size:13px;margin-top:2px}
+  .progress-track{height:8px;background:var(--brand-soft);border-radius:99px;margin-top:10px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .25s}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:var(--shadow)}
+  .q .qnum{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--brand);text-transform:uppercase}
+  @media (prefers-color-scheme: dark){ .q .qnum{color:#7fe3bb} }
+  .q p{font-weight:600;font-size:16.5px;line-height:1.5;margin:6px 0 12px}
+  .opt{
+    display:flex;gap:10px;align-items:flex-start;padding:13px 14px;min-height:52px;
+    border:1.5px solid var(--line);border-radius:11px;margin:8px 0;cursor:pointer;
+    font-size:15.5px;line-height:1.45;background:var(--card);
+  }
+  .opt input{width:20px;height:20px;flex:0 0 auto;margin:1px 0 0;accent-color:var(--brand)}
+  .opt .letter{font-weight:700;flex:0 0 auto}
+  .opt.selected{border-color:var(--brand);background:var(--brand-soft)}
+  .opt.correct{background:var(--good-bg);border-color:var(--good-line);color:var(--good-ink)}
+  .opt.wrong{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad-ink)}
+  .opt .tag{margin-left:auto;font-weight:700;font-size:13px;flex:0 0 auto;padding-left:8px}
+  .warn{display:none;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);
+    border-radius:11px;padding:12px 14px;font-size:15px;line-height:1.55;margin:0 0 12px}
+  .warn.show{display:block}
+
+  #resultSection{display:none;margin-top:18px;scroll-margin-top:110px}
+  .score-big{text-align:center;padding:6px 0 2px}
+  .score-big .num{font-size:56px;font-weight:800;line-height:1;color:var(--brand)}
+  @media (prefers-color-scheme: dark){ .score-big .num{color:#7fe3bb} }
+  .score-big .of{color:var(--muted);font-size:16px;margin-top:6px}
+  .score-msg{text-align:center;font-size:16px;line-height:1.55;margin:12px 0 4px}
+  .code-box{
+    background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;
+    line-height:1.65;white-space:pre-wrap;word-break:break-word;margin:16px 0 12px;
+  }
+  .send-note{font-size:15px;line-height:1.6;margin:0 0 14px}
+  .copied{display:none;text-align:center;font-weight:700;color:var(--brand);margin-top:10px;font-size:15px}
+  @media (prefers-color-scheme: dark){ .copied{color:#7fe3bb} }
+  .copied.show{display:block}
+  .new-student{margin-top:14px}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="academy">Mehran Educational Academy</div>
+    <h1>Self Assessment Test</h1>
+    <p class="sub">Biology XI-PM &bull; Circulation<br>40 MCQs</p>
+    <p class="sub" style="margin-top:8px;font-weight:700;color:var(--brand)">Test conducted by Zeeshan Ali</p>
+  </header>
+
+  <!-- STEP 1: REGISTER -->
+  <section class="card" id="registerSection">
+    <h2>Pehle Register Karo</h2>
+    <p class="hint">Apna naam aur roll number likho, phir test shuru hoga. Phone number ki zaroorat nahi hai.</p>
+
+    <label class="field" for="nameInput">Name (Naam)</label>
+    <input type="text" id="nameInput" autocomplete="name" placeholder="Apna poora naam likho" maxlength="60" />
+
+    <label class="field" for="rollInput">Roll Number</label>
+    <input type="text" id="rollInput" inputmode="numeric" autocomplete="off" placeholder="Apna roll number likho" maxlength="20" />
+
+    <div class="error" id="regError" role="alert"></div>
+    <button class="start-btn" id="startBtn" type="button">Test Shuru Karo &rarr;</button>
+
+    <ol class="steps">
+      <li><b>1</b>Naam + Roll likho</li>
+      <li><b>2</b>40 sawal hal karo</li>
+      <li><b>3</b>Result code Zeeshan ko bhejo</li>
+    </ol>
+  </section>
+
+  <!-- STEP 2: TEST -->
+  <section id="testSection">
+    <div class="student-bar">
+      <div class="who" id="whoLine"></div>
+      <div class="meta" id="progressLine">0 / 40 sawal hal hue</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div id="quiz"></div>
+
+    <div class="warn" id="unansweredWarn" role="alert"></div>
+    <button id="submitBtn" type="button">Submit Test</button>
+    <p class="hint" style="text-align:center;margin-top:12px">Submit ke baad score aye ga. Sahi jawab green aur ghalat jawab red mein nazar aye ga.</p>
+  </section>
+
+  <!-- STEP 3: RESULT -->
+  <section class="card" id="resultSection">
+    <h2 style="text-align:center">Tumhara Result</h2>
+    <div class="score-big">
+      <div class="num" id="scoreNum">0</div>
+      <div class="of" id="scoreOf">/ 40</div>
+    </div>
+    <p class="score-msg" id="scoreMsg"></p>
+
+    <div class="code-box" id="resultCode"></div>
+    <p class="send-note"><b>Ab ye karo:</b> neeche wala button dabao, result copy ho jaye ga. Phir WhatsApp par <b>Zeeshan</b> ko paste karke bhej do. Yehi tumhara result hai &mdash; code bhejna mat bhoolna.</p>
+    <button id="copyBtn" type="button">Result Copy Karo</button>
+    <div class="copied" id="copiedMsg">&#10003; Copy ho gaya! Ab WhatsApp par Zeeshan ko bhej do.</div>
+
+    <button class="secondary new-student" id="newStudentBtn" type="button">Naya Dost &mdash; Dobara Shuru Karo</button>
+    <p class="hint" style="text-align:center;margin:16px 0 0;font-weight:700">Test conducted by Zeeshan Ali<br>Credit: Zeeshan Ali</p>
+  </section>
+
+  <footer>Har dost ko sirf apna score dikhe ga.</footer>
+</div>
+
+<script>
+var Q = [["A defect prevents the valve between the right atrium and right ventricle from closing during ventricular contraction. Which valve is affected?", ["Tricuspid", "Aortic semilunar", "Bicuspid", "Pulmonary semilunar"], 0], ["Why is a circulatory system more efficient than diffusion alone for moving oxygen from lungs to distant tissues?", ["It removes the need for diffusion at exchange surfaces.", "It converts oxygen into haemoglobin.", "It makes diffusion independent of distance.", "It transports substances in bulk over long distances."], 3], ["A vessel has a relatively wide lumen, thin walls and one-way valves. What is its main role?", ["Carry blood away under high pressure", "Exchange materials with tissues", "Regulate blood entry into capillaries", "Return blood to the heart while limiting backflow"], 3], ["If the aortic semilunar valve fails to close during ventricular relaxation, what may occur?", ["Blood flows from aorta back into left ventricle.", "Blood flows from left atrium into pulmonary artery.", "Blood flows from right ventricle into right atrium.", "Blood flows from pulmonary veins into lungs."], 0], ["Which feature distinguishes grasshopper haemolymph from mammalian blood?", ["It is pumped by a heart.", "It transports materials.", "It is not confined to a continuous vessel network.", "It contains water and dissolved substances."], 2], ["What could result if the AV nodal delay were lost?", ["Ventricles would stop receiving venous blood.", "The SA node would become part of the aorta.", "Semilunar valves would remain permanently closed.", "Atrial and ventricular contractions could become less coordinated."], 3], ["A vessel wall consists of a single endothelial layer supported by a basement membrane. What is its main function?", ["Generate systemic pressure", "Prevent all plasma movement", "Return blood with valves", "Allow exchange between blood and tissues"], 3], ["At a resting heart rate of 72 beats per minute, approximately how long does one cardiac cycle take?", ["0.83 seconds", "0.3 seconds", "0.5 seconds", "1.5 seconds"], 0], ["A fish has a two-chambered heart. Which circulation pattern is expected?", ["Double circulation with complete separation", "Open circulation through sinuses", "Single circulation", "Incomplete double circulation"], 2], ["Which change most directly increases blood flow into an active skeletal muscle?", ["Constriction of supplying arterioles", "Constriction of nearby venules", "Closure of precapillary sphincters", "Dilation of supplying arterioles"], 3], ["Which valve changes normally occur during ventricular systole?", ["AV valves open; semilunar valves close", "Both types close", "Both types open", "AV valves close; semilunar valves open"], 3], ["A congenital defect affects the partition separating the atria. Which structure is involved?", ["Myocardium", "Interatrial septum", "Interventricular septum", "Endocardium"], 1], ["Which vessel carries blood away from the liver towards the inferior vena cava?", ["Hepatic portal vein", "Hepatic artery", "Hepatic vein", "Mesenteric artery"], 2], ["What is the primary function of the coronary arteries?", ["Supply blood to the myocardium", "Carry deoxygenated blood to the lungs", "Drain blood from the liver", "Deliver blood directly into the right ventricle"], 0], ["Chest pain occurs during exercise because the myocardium cannot receive enough oxygen for its increased demand. What is this condition?", ["Angina pectoris", "Congenital heart disease", "Heart failure", "Myocardial infarction"], 0], ["Which structure-function match is correct?", ["Endocardium — initiates heartbeat", "Chordae tendineae — open semilunar valves", "Purkinje fibres — conduct excitation through ventricular muscle", "Pericardial fluid — increases friction"], 2], ["In a closed circulatory system, what lies between capillary blood and body cells?", ["Haemocoel", "Haemolymph bathing organs directly", "A pool of blood surrounding each cell", "Interstitial fluid"], 3], ["Which mechanism assists venous return from the legs while standing?", ["Skeletal muscle contractions compress veins and valves direct blood towards the heart.", "Capillary endothelial cells contract.", "The aortic valve opens.", "The left ventricle alone pulls blood through the veins."], 0], ["Why is the wall of the left ventricle thicker than that of the right ventricle?", ["It receives more blood.", "It pumps blood at lower pressure.", "It generates pressure for systemic circulation.", "It contains more valves."], 2], ["Fatty deposits and other changes narrow arterial walls. What is this condition called?", ["Angiography", "Angina pectoris", "Atherosclerosis", "Myocardial infarction"], 2], ["Which groups typically have a closed circulatory system?", ["Grasshoppers only", "Most molluscs only", "Annelids and vertebrates", "All arthropods"], 2], ["Why are capillary walls particularly suited to exchange?", ["A single endothelial layer creates a short diffusion distance.", "A thick muscular layer generates high pressure.", "Valves prevent backward blood flow.", "Elastic fibres provide arterial recoil."], 0], ["A blockage occurs in the pulmonary artery leaving the right ventricle. Which route is directly interrupted?", ["Left ventricle to systemic tissues", "Right ventricle to lungs", "Lungs to left atrium through pulmonary veins", "Body tissues to right atrium through venae cavae"], 1], ["Which statement correctly describes oxygenation in pulmonary vessels?", ["Pulmonary artery carries oxygenated blood.", "Pulmonary vein carries deoxygenated blood.", "Pulmonary artery carries deoxygenated blood; pulmonary vein carries oxygenated blood.", "Both carry only oxygenated blood."], 2], ["Local accumulation of carbon dioxide and lactic acid causes precapillary sphincters to relax. What follows?", ["Reduced tissue perfusion", "Increased blood entry into true capillaries", "Complete diversion away from capillaries", "Immediate closure of the supplying artery"], 1], ["The QRS complex on an ECG is most closely associated with which event?", ["Atrial depolarization", "Ventricular depolarization", "Ventricular repolarization", "Closure of AV valves"], 1], ["A coronary artery is blocked by a thrombus and part of the myocardium dies. What is the condition?", ["Angina", "Atherosclerosis", "Myocardial infarction", "Heart failure"], 2], ["Which sequence best represents renal circulation after blood enters through the renal artery?", ["Renal artery → glomerular capillaries → peritubular capillaries/vasa recta → veins → renal vein", "Renal artery → pulmonary artery → glomerulus → aorta", "Renal artery → renal vein → glomerular capillaries", "Renal artery → hepatic portal vein → kidney → renal vein"], 0], ["Which response helps dissipate excess heat in a hot environment?", ["Constriction of skin arterioles", "Dilation of skin arterioles, increasing surface blood flow", "Closure of skin capillaries", "Reduced skin blood supply"], 1], ["Which statement correctly describes the pericardium?", ["It is the muscular layer that contracts.", "It is the inner endothelial lining.", "It encloses the heart; serous fluid reduces friction.", "It separates the right and left ventricles."], 2], ["In fish, blood travels from the heart to the gills, then to body tissues, and finally returns to the heart. What does this demonstrate?", ["Blood passes through the heart twice per circuit.", "The heart receives oxygenated blood from lungs.", "Pulmonary and systemic circuits are separate.", "Blood passes through the heart once per complete circuit."], 3], ["Which comparison of arteries and veins is correct?", ["Arteries generally have thicker muscular and elastic walls.", "Veins always carry oxygenated blood.", "Arteries contain more valves than veins.", "Veins have smaller lumens because their pressure is higher."], 0], ["Which procedure uses an X-ray-opaque substance introduced into the bloodstream to visualize vessels?", ["Electrocardiography", "Angiography", "Coronary bypass", "Auscultation"], 1], ["The first heart sound, LUB, is associated with which event?", ["Opening of semilunar valves", "Closure of AV valves", "Closure of venous valves", "Opening of AV valves"], 1], ["A defect affects the left atrioventricular valve. Which passage is involved?", ["Right atrium to right ventricle", "Right ventricle to pulmonary artery", "Left atrium to left ventricle", "Left ventricle to aorta"], 2], ["According to the supplied text, what characterizes double circulation in amphibians and reptiles?", ["Four chambers with complete separation", "Three chambers, with some mixing in the ventricle", "Two chambers and single circulation", "Absence of pulmonary and systemic circuits"], 1], ["What is the main role of precapillary sphincters in a capillary network?", ["Control how much blood enters true capillaries", "Generate the heartbeat", "Permanently prevent blood entering venules", "Connect pulmonary artery to aorta"], 0], ["Which condition means that the heart cannot pump enough blood to meet the body's needs?", ["Angina pectoris", "Myocardial infarction", "Heart failure", "Atherosclerosis"], 2], ["Which is the correct electrical conduction pathway through the heart?", ["AV node → SA node → Purkinje fibres → bundle of His", "SA node → AV node → bundle of His → Purkinje fibres", "SA node → Purkinje fibres → AV node → bundle of His", "Purkinje fibres → SA node → bundle of His → AV node"], 1], ["What is the expected effect of skin arteriolar constriction in cold conditions?", ["Increased skin blood flow and heat loss", "Reduced skin blood flow and heat conservation", "Increased capillary exchange and heat loss", "Increased vessel diameter and reduced resistance"], 1]];
+var studentName = "";
+var studentRoll = "";
+var submitted = false;
+var confirmSubmit = false;
+
+var registerSection = document.getElementById("registerSection");
+var testSection = document.getElementById("testSection");
+var resultSection = document.getElementById("resultSection");
+var nameInput = document.getElementById("nameInput");
+var rollInput = document.getElementById("rollInput");
+var regError = document.getElementById("regError");
+var quiz = document.getElementById("quiz");
+var submitBtn = document.getElementById("submitBtn");
+var warn = document.getElementById("unansweredWarn");
+
+function buildQuiz() {
+  quiz.innerHTML = "";
+  Q.forEach(function (item, i) {
+    var d = document.createElement("div");
+    d.className = "q";
+    var num = document.createElement("div");
+    num.className = "qnum";
+    num.textContent = "Question " + (i + 1) + " / 40";
+    d.appendChild(num);
+    var p = document.createElement("p");
+    p.textContent = item[0];
+    d.appendChild(p);
+    item[1].forEach(function (opt, j) {
+      var l = document.createElement("label");
+      l.className = "opt";
+      var inp = document.createElement("input");
+      inp.type = "radio";
+      inp.name = "q" + i;
+      inp.value = j;
+      inp.addEventListener("change", function () {
+        var all = d.querySelectorAll(".opt");
+        all.forEach(function (o) { o.classList.remove("selected"); });
+        l.classList.add("selected");
+        confirmSubmit = false;
+        warn.classList.remove("show");
+        submitBtn.textContent = "Submit Test";
+        updateProgress();
+      });
+      var letter = document.createElement("span");
+      letter.className = "letter";
+      letter.textContent = "ABCD"[j] + ".";
+      var text = document.createElement("span");
+      text.textContent = opt;
+      l.appendChild(inp);
+      l.appendChild(letter);
+      l.appendChild(text);
+      d.appendChild(l);
+    });
+    quiz.appendChild(d);
+  });
+}
+
+function answeredCount() {
+  var n = 0;
+  Q.forEach(function (_, i) {
+    if (document.querySelector('input[name="q' + i + '"]:checked')) n++;
+  });
+  return n;
+}
+
+function updateProgress() {
+  var n = answeredCount();
+  document.getElementById("progressLine").textContent = n + " / 40 sawal hal hue";
+  document.getElementById("progressFill").style.width = (n / 40 * 100) + "%";
+}
+
+document.getElementById("startBtn").addEventListener("click", function () {
+  var name = nameInput.value.trim();
+  var roll = rollInput.value.trim();
+  if (!name || !roll) {
+    regError.textContent = !name && !roll
+      ? "Naam aur roll number dono likhna zaroori hai."
+      : (!name ? "Apna naam likho, phir test shuru karo." : "Apna roll number likho, phir test shuru karo.");
+    regError.classList.add("show");
+    (!name ? nameInput : rollInput).focus();
+    return;
+  }
+  regError.classList.remove("show");
+  studentName = name;
+  studentRoll = roll;
+  document.getElementById("whoLine").textContent = name + "  •  Roll No: " + roll;
+  registerSection.style.display = "none";
+  testSection.style.display = "block";
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+submitBtn.addEventListener("click", function () {
+  if (submitted) return;
+  var unanswered = 40 - answeredCount();
+  if (unanswered > 0 && !confirmSubmit) {
+    confirmSubmit = true;
+    warn.textContent = unanswered + " sawal reh gaye hain. Pehle woh hal kar lo. Agar phir bhi submit karna hai to dobara Submit dabao.";
+    warn.classList.add("show");
+    submitBtn.textContent = "Phir Bhi Submit Karo";
+    warn.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  submitted = true;
+  warn.classList.remove("show");
+
+  var score = 0;
+  var wrong = [];
+  Q.forEach(function (item, i) {
+    var sel = document.querySelector('input[name="q' + i + '"]:checked');
+    var inputs = document.querySelectorAll('input[name="q' + i + '"]');
+    inputs.forEach(function (inp, j) {
+      inp.disabled = true;
+      var label = inp.parentElement;
+      label.classList.remove("selected");
+      if (j === item[2]) {
+        label.classList.add("correct");
+        var tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = "✓ Sahi";
+        label.appendChild(tag);
+      }
+    });
+    if (sel && +sel.value === item[2]) {
+      score++;
+    } else {
+      wrong.push(i + 1);
+      if (sel) {
+        sel.parentElement.classList.add("wrong");
+        var wtag = document.createElement("span");
+        wtag.className = "tag";
+        wtag.textContent = "✗ Ghalat";
+        sel.parentElement.appendChild(wtag);
+      }
+    }
+  });
+
+  submitBtn.style.display = "none";
+
+  var pct = Math.round(score / 40 * 100);
+  document.getElementById("scoreNum").textContent = score;
+  document.getElementById("scoreOf").textContent = "/ 40  •  " + pct + "%";
+  document.getElementById("scoreMsg").textContent =
+    studentName + " (Roll No: " + studentRoll + "), tumhare " + score +
+    " sawal sahi hue aur " + wrong.length + " ghalat. Upar sawalon mein green sahi jawab aur red ghalat jawab hai.";
+
+  var now = new Date();
+  var dateStr = pad(now.getDate()) + "-" + pad(now.getMonth() + 1) + "-" + now.getFullYear();
+  var h = now.getHours();
+  var ampm = h >= 12 ? "PM" : "AM";
+  var h12 = h % 12; if (h12 === 0) h12 = 12;
+  var timeStr = h12 + ":" + pad(now.getMinutes()) + " " + ampm;
+
+  var code =
+    "SELF ASSESSMENT TEST RESULT\n" +
+    "Name: " + studentName + "\n" +
+    "Roll No: " + studentRoll + "\n" +
+    "Score: " + score + "/40 (" + pct + "%)\n" +
+    "Wrong Questions: " + (wrong.length ? wrong.map(function (n) { return "Q" + n; }).join(", ") : "None") + "\n" +
+    "Date/Time: " + dateStr + ", " + timeStr;
+  document.getElementById("resultCode").textContent = code;
+
+  resultSection.style.display = "block";
+  resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+document.getElementById("copyBtn").addEventListener("click", function () {
+  var code = document.getElementById("resultCode").textContent;
+  function done() { document.getElementById("copiedMsg").classList.add("show"); }
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = code;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(done, fallback);
+  } else {
+    fallback();
+  }
+});
+
+document.getElementById("newStudentBtn").addEventListener("click", function () {
+  submitted = false;
+  confirmSubmit = false;
+  studentName = "";
+  studentRoll = "";
+  nameInput.value = "";
+  rollInput.value = "";
+  buildQuiz();
+  submitBtn.style.display = "";
+  submitBtn.textContent = "Submit Test";
+  document.getElementById("copiedMsg").classList.remove("show");
+  resultSection.style.display = "none";
+  testSection.style.display = "none";
+  registerSection.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  nameInput.focus();
+});
+
+buildQuiz();
+</script>
+</body>
+</html>

@@ -138,7 +138,7 @@
     <ol class="steps">
       <li><b>1</b>Naam + Roll likho</li>
       <li><b>2</b>40 sawal hal karo</li>
-      <li><b>3</b>Result code Zeeshan ko bhejo</li>
+      <li><b>3</b>Result khud Zeeshan ko chala jaye ga</li>
     </ol>
   </section>
 
@@ -167,7 +167,7 @@
     <p class="score-msg" id="scoreMsg"></p>
 
     <div class="code-box" id="resultCode"></div>
-    <p class="send-note"><b>Ab ye karo:</b> neeche wala button dabao, result copy ho jaye ga. Phir WhatsApp par <b>Zeeshan</b> ko paste karke bhej do. Yehi tumhara result hai &mdash; code bhejna mat bhoolna.</p>
+    <p class="send-note"><b>Result Zeeshan ko bhej diya gaya hai.</b> Kuch aur bhejne ki zaroorat nahi.</p>
     <button id="copyBtn" type="button">Result Copy Karo</button>
     <div class="copied" id="copiedMsg">&#10003; Copy ho gaya! Ab WhatsApp par Zeeshan ko bhej do.</div>
 
@@ -343,6 +343,14 @@ submitBtn.addEventListener("click", function () {
     "Wrong Questions: " + (wrong.length ? wrong.map(function (n) { return "Q" + n; }).join(", ") : "None") + "\n" +
     "Date/Time: " + dateStr + ", " + timeStr;
   document.getElementById("resultCode").textContent = code;
+
+  var fd = new FormData();
+  fd.append("entry.1410799180", studentName);
+  fd.append("entry.1517887180", studentRoll);
+  fd.append("entry.1422757745", score + "/40 (" + pct + "%)");
+  fd.append("entry.1287424523", wrong.length ? wrong.map(function (n) { return "Q" + n; }).join(", ") : "None");
+  fd.append("entry.1919977385", dateStr + ", " + timeStr);
+  fetch("https://docs.google.com/forms/d/e/1FAIpQLSder9CuXIdsnJ-H321TQRIB_BE4V3YXeEc5Du68lv4QsTgnfQ/formResponse", { method: "POST", mode: "no-cors", body: fd }).catch(function () {});
 
   resultSection.style.display = "block";
   resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
